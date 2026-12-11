@@ -74,10 +74,14 @@ module MPDUI
   def self.run : Nil
     Log.setup_from_env(backend: Log::IOBackend.new(STDERR, dispatcher: Log::DispatchMode::Sync))
 
-    # Qt objects and its event loop must stay on the same OS thread, even when
-    # a callback yields during socket I/O or mutex contention.
-    Fiber::ExecutionContext::Isolated.new("mpd-ui") do
+    {% if flag?(:darwin) %}
+      # AppKit requires the process main thread for the native menu.
       App.new.run
-    end.wait
+    {% else %}
+      # Keep Qt on one OS thread when callbacks yield.
+      Fiber::ExecutionContext::Isolated.new("mpd-ui") do
+        App.new.run
+      end.wait
+    {% end %}
   end
 end
