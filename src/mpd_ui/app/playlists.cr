@@ -59,7 +59,7 @@ module MPDUI
           set_status("Failed to save playlist #{playlist_name}")
         }
       ) do
-        with_playlist_client(host, port) do |client|
+        with_mpd_client(host, port) do |client|
           @stored_playlists.save_queue(client, playlist_name)
         end
       end
@@ -81,7 +81,7 @@ module MPDUI
           set_status("Failed to load playlists: #{ex.message || ex}")
         }
       ) do
-        with_playlist_client(host, port) { |client| @stored_playlists.entries(client) }
+        with_mpd_client(host, port) { |client| @stored_playlists.entries(client) }
       end
     end
 
@@ -102,7 +102,7 @@ module MPDUI
           set_status("Failed to load playlist #{name}")
         }
       ) do
-        with_playlist_client(host, port) do |client|
+        with_mpd_client(host, port) do |client|
           @stored_playlists.load(client, name, replace: replace)
         end
       end
@@ -127,7 +127,7 @@ module MPDUI
           set_status("Failed to delete playlist #{name}")
         }
       ) do
-        with_playlist_client(host, port) do |client|
+        with_mpd_client(host, port) do |client|
           @stored_playlists.delete(client, name)
         end
       end
@@ -156,7 +156,7 @@ module MPDUI
           set_status("Failed to rename playlist #{old_name}")
         }
       ) do
-        with_playlist_client(host, port) do |client|
+        with_mpd_client(host, port) do |client|
           @stored_playlists.rename(client, old_name, new_name)
         end
       end
@@ -206,7 +206,7 @@ module MPDUI
           set_status("Failed to add songs to playlist #{name}")
         }
       ) do
-        with_playlist_client(host, port) do |client|
+        with_mpd_client(host, port) do |client|
           @stored_playlists.add_queue_songs_to_playlist(client, name, uris, position)
         end
       end
@@ -231,7 +231,7 @@ module MPDUI
           set_status("Failed to add songs to queue")
         }
       ) do
-        with_playlist_client(host, port) do |client|
+        with_mpd_client(host, port) do |client|
           @stored_playlists.add_songs_to_queue(client, uris)
         end
       end
@@ -260,7 +260,7 @@ module MPDUI
           set_status("Failed to remove songs from playlist #{name}")
         }
       ) do
-        with_playlist_client(host, port) do |client|
+        with_mpd_client(host, port) do |client|
           @stored_playlists.remove_songs(client, name, positions)
         end
       end
@@ -283,7 +283,7 @@ module MPDUI
           set_status("Failed to move songs in playlist #{name}")
         }
       ) do
-        with_playlist_client(host, port) do |client|
+        with_mpd_client(host, port) do |client|
           @stored_playlists.move_songs(client, name, moves)
         end
       end
@@ -340,13 +340,6 @@ module MPDUI
       ensure
         dialog.release
       end
-    end
-
-    private def with_playlist_client(host : String, port : Int32, & : MPD::Client -> T) : T forall T
-      client = MPD::Client.new(host, port)
-      yield client
-    ensure
-      client.try(&.disconnect)
     end
   end
 end
