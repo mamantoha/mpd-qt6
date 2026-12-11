@@ -26,7 +26,7 @@ A desktop [MPD](https://www.musicpd.org/) client written in [Crystal](https://cr
 
 ## Requirements
 
-- Crystal >= 1.21.1
+- Crystal >= 1.22.1
 - Garnetune must be built with Crystal's multithreaded execution context flags:
   `-Dpreview_mt -Dexecution_context`
 - Qt6 Widgets development packages
@@ -150,6 +150,7 @@ Tested on Linux and macOS with Qt6. Windows are untested.
 - `src/ext/lrclib` contains the standalone LRCLIB API client and synced lyric parser
 - One MPD client handles commands and status reads
 - A separate callback-enabled MPD listener pushes live updates from the server
+- An MPD idle listener reports changes to stored playlists and audio outputs
 - `EventBridge` marshals callback-thread updates safely onto the Qt main thread
 - `Settings` wraps `QSettings` persistence for connection details, UI visibility preferences, visualizer configuration, layout size, and splitter state
 - The UI uses Qt Widgets directly, including `QMainWindow`, menus/actions, push buttons, sliders, splitters, tree views, custom `QAbstractItemModel` models, custom item delegates, event filters, shortcuts, and graphics effects
